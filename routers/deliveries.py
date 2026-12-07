@@ -878,6 +878,8 @@ def edit_delivery(
         d.delivery_type = body.delivery_type
     if body.notes is not None:
         d.notes = body.notes
+    if body.kakao_room is not None:
+        d.kakao_room = body.kakao_room or None
     d.updated_at = datetime.utcnow()
     db.commit()
     return {"success": True}

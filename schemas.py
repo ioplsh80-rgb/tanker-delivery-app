@@ -157,6 +157,7 @@ class DeliveryCreate(BaseModel):
     delivery_time: str = ""                 # 배송시간 (선택)
     delivery_type: str = "출하"             # 출하 / 입하
     notes: Optional[str] = None
+    kakao_room: Optional[str] = None   # 계근표 제출 카톡방 (선택)
     # 배차 정보 (배차 권한자가 별도 설정, 생성 시 없어도 됨)
     driver_id: Optional[int] = None
     vehicle_number: Optional[str] = None
@@ -177,6 +178,7 @@ class DeliveryEdit(BaseModel):
     delivery_time: Optional[str] = None
     delivery_type: Optional[str] = None
     notes: Optional[str] = None
+    kakao_room: Optional[str] = None
 
 
 class DeliveryAssign(BaseModel):
@@ -231,6 +233,7 @@ class DeliveryResponse(BaseModel):
     delivery_time: Optional[str] = None
     delivery_type: str = "출하"
     notes: Optional[str]
+    kakao_room: Optional[str] = None
     status: str
     work_start_time: Optional[str] = None
     loading_complete_time: Optional[str]
@@ -265,6 +268,7 @@ class DeliveryListResponse(BaseModel):
     delivery_time: Optional[str] = None
     delivery_type: str = "출하"
     notes: Optional[str]
+    kakao_room: Optional[str] = None
     status: str
     work_start_time: Optional[str] = None
     loading_complete_time: Optional[str]

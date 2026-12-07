@@ -93,9 +93,9 @@ def export_excel(
     headers = [
         "번호", "유형", "업체명", "목적지", "품목", "수량(Kg)",
         "기사명", "차량번호", "배송날짜", "배송시간",
-        "업무시작", "상차", "하차", "계근표등록", "완료시간", "상태", "특이사항",
+        "업무시작", "상차", "하차", "계근표등록", "완료시간", "상태", "카톡방", "특이사항",
     ]
-    col_widths = [10, 8, 16, 22, 20, 10, 10, 13, 13, 10, 10, 10, 10, 11, 10, 10, 26]
+    col_widths = [10, 8, 16, 22, 20, 10, 10, 13, 13, 10, 10, 10, 10, 11, 10, 10, 10, 26]
 
     header_fill = PatternFill("solid", fgColor="1E3A5F")
     header_font = Font(bold=True, color="FFFFFF", size=11)
@@ -138,13 +138,14 @@ def export_excel(
             d.weighed_time or "-",
             d.complete_time or "-",
             STATUS_LABELS.get(d.status, d.status),
+            d.kakao_room or "",
             d.notes or "",
         ]
         status_fill = status_fills.get(d.status)
         for col_idx, val in enumerate(row_values, 1):
             cell = ws.cell(row=row_idx, column=col_idx, value=val)
-            # 17열(특이사항)만 왼쪽 정렬, 16열(상태)에 상태 색상
-            cell.alignment = left_wrap if col_idx == 17 else center
+            # 18열(특이사항)만 왼쪽 정렬, 16열(상태)에 상태 색상
+            cell.alignment = left_wrap if col_idx == 18 else center
             cell.border = thin_border
             if col_idx == 16 and status_fill:
                 cell.fill = status_fill

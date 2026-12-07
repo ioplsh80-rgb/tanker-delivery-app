@@ -100,6 +100,8 @@ class Delivery(Base):
 
     delivery_type = Column(String(10), default="출하")       # 출하 / 입하
     notes = Column(Text)                                    # 특이사항
+    # 계근표를 제출할 카톡방 (선택). 기사가 어느 방에 올릴지 미리 정해둔다.
+    kakao_room = Column(String(20), nullable=True)
 
     # 상태: wait / start / loaded / unloaded / weighed / done / cancel
     # 통합 흐름(출하·입하 동일): 대기중→업무시작→상차→하차→계근표등록→완료

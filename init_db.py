@@ -36,6 +36,7 @@ migrations = [
     ("deliveries", "work_start_time", "VARCHAR(5)"),
     ("deliveries", "weighed_time",  "VARCHAR(5)"),
     ("deliveries", "assigned_by",   "INTEGER"),
+    ("deliveries", "kakao_room",    "VARCHAR(20)"),
     ("delivery_notice_acks", "stage", "VARCHAR(10)"),
     # stage_notices 테이블
     ("stage_notices", "delivery_type", "VARCHAR(10) DEFAULT '출하'"),

@@ -669,6 +669,17 @@ th.sortable.sorted .sort-arrow { opacity: 1; }
         </div>
       </div>
       <div class="form-group">
+        <label>계근표 제출 카톡방</label>
+        <select id="f-kakao">
+          <option value="">선택 안 함</option>
+          <option value="1팀">1팀</option>
+          <option value="2팀">2팀</option>
+          <option value="3팀">3팀</option>
+          <option value="4팀">4팀</option>
+          <option value="포항생산">포항생산</option>
+        </select>
+      </div>
+      <div class="form-group">
         <label>특이사항</label>
         <textarea id="f-note" rows="3" placeholder="위험물 취급 주의사항, 현장 특이사항 등"></textarea>
       </div>
@@ -768,6 +779,17 @@ th.sortable.sorted .sort-arrow { opacity: 1; }
         </div>
       </div>
       <div class="form-group">
+        <label>계근표 제출 카톡방</label>
+        <select id="ed-kakao">
+          <option value="">선택 안 함</option>
+          <option value="1팀">1팀</option>
+          <option value="2팀">2팀</option>
+          <option value="3팀">3팀</option>
+          <option value="4팀">4팀</option>
+          <option value="포항생산">포항생산</option>
+        </select>
+      </div>
+      <div class="form-group">
         <label>특이사항</label>
         <textarea id="ed-note" rows="3"></textarea>
       </div>
@@ -811,6 +833,11 @@ th.sortable.sorted .sort-arrow { opacity: 1; }
       <button class="modal-close" onclick="closeModal('photoModal')">✕</button>
     </div>
     <div class="modal-body">
+      <div id="photoRoomBanner" style="display:none;background:#fffbeb;border:2px solid #f59e0b;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+        <div style="font-size:12px;font-weight:700;color:#92400e;margin-bottom:3px;">📮 계근표 제출 카톡방</div>
+        <div id="photoRoomName" style="font-size:20px;font-weight:800;color:#78350f;line-height:1.3;"></div>
+        <div style="font-size:12px;color:#b45309;margin-top:4px;">사진 등록 후 이 방에 계근표를 제출해주세요.</div>
+      </div>
       <p style="font-size:13px;color:#6b7280;margin-bottom:16px;">계근표 사진을 첨부해주세요. (1장 이상 필수)</p>
       <div class="photo-upload-area" onclick="document.getElementById('photoInput').click()">
         <div class="upload-icon">📷</div>
@@ -2363,6 +2390,9 @@ const DTABLE_COLS = [
   { k:'status', label:'상태',
     v:d => `<span class="badge ${STATUS_BADGE[d.status] || ''}">${STATUS_LABELS[d.status] || d.status}</span>`,
     s:d => STATUS_ORDER.indexOf(d.status) },
+  { k:'kakao_room', label:'카톡방',
+    v:d => d.kakao_room ? escapeHtml(d.kakao_room) : '<span class="muted">-</span>',
+    s:d => d.kakao_room || '' },
   { k:'notes', label:'특이사항', cls:'memo', v:d => escapeHtml(d.notes || '-') },
 ];
 
@@ -2664,6 +2694,7 @@ function deliveryCardHTML(d, mode) {
       <div><div class="meta-label">품목</div><div class="meta-val">🗂️ ${escapeHtml(d.item_name)}</div></div>
       <div><div class="meta-label">수량</div><div class="meta-val">${Number(d.quantity).toLocaleString()} Kg</div></div>
       <div><div class="meta-label">기사 / 차량</div><div class="meta-val">${d.driver_id ? `👷 ${escapeHtml(driverName)} · ${escapeHtml(d.vehicle_number || '-')}` : '<span style="color:#ef4444;font-weight:600;">⚠️ 배차 미등록</span>'}</div></div>
+      ${d.kakao_room ? `<div><div class="meta-label">계근표 카톡방</div><div class="meta-val">📮 ${escapeHtml(d.kakao_room)}</div></div>` : ''}
       ${d.notes ? `<div class="card-note"><div class="meta-label">특이사항</div><div class="meta-val">⚠️ ${escapeHtml(d.notes)}</div></div>` : ''}
     </div>
     ${actions ? `<div class="card-footer" onclick="event.stopPropagation()">${actions}</div>` : ''}
@@ -3061,6 +3092,7 @@ function renderDetail(d) {
         <div><div class="di-label">배송 일시</div><div class="di-val">🕐 ${escapeHtml(d.scheduled_date)} ${escapeHtml(d.delivery_time || '')}</div></div>
         <div><div class="di-label">품목</div><div class="di-val">🗂️ ${escapeHtml(d.item_name)}</div></div>
         <div><div class="di-label">수량</div><div class="di-val">${Number(d.quantity).toLocaleString()} Kg</div></div>
+        ${d.kakao_room ? `<div><div class="di-label">계근표 제출 카톡방</div><div class="di-val">📮 ${escapeHtml(d.kakao_room)}</div></div>` : ''}
         ${d.notes ? `<div class="full"><div class="di-label">특이사항</div><div class="di-val">⚠️ ${escapeHtml(d.notes)}</div></div>` : ''}
       </div>
     </div>
@@ -3326,6 +3358,7 @@ async function openCopyDeliveryModal(id) {
   document.getElementById('f-dest').value = d.destination || '';
   document.getElementById('f-qty').value  = d.quantity || '';
   document.getElementById('f-note').value = d.notes || '';
+  document.getElementById('f-kakao').value = d.kakao_room || '';
 
   // 날짜·시간은 비워 둔다 (기사는 이 창에 없고, 만든 뒤 따로 배차한다)
   document.getElementById('f-date').value = '';
@@ -3353,6 +3386,7 @@ function openAssignModal() {
   document.getElementById('f-qty').value = '';
   document.getElementById('f-date').value = today;
   document.getElementById('f-time').value = '';
+  document.getElementById('f-kakao').value = '';
   renderViewerChecklist('f-viewers', []);
   document.getElementById('assignModal').classList.remove('hidden');
 }
@@ -3414,6 +3448,7 @@ async function submitAssign() {
   const date     = document.getElementById('f-date').value;
   const time     = document.getElementById('f-time').value;
   const note     = document.getElementById('f-note').value.trim();
+  const kakao    = document.getElementById('f-kakao').value;
 
   if (!company || !dest || !item || !qty || !date) {
     showToast('⚠️ 필수 항목을 모두 입력해주세요.'); return;
@@ -3425,7 +3460,7 @@ async function submitAssign() {
     await api('POST', '/deliveries/', {
       company, destination: dest, item_name: item, quantity: qty,
       scheduled_date: date, delivery_time: time, delivery_type: deliveryType, notes: note,
-      viewer_ids: collectViewerIds('f-viewers'),
+      kakao_room: kakao, viewer_ids: collectViewerIds('f-viewers'),
     });
     closeModal('assignModal');
     showToast('✅ 배송이 할당되었습니다.');
@@ -3515,6 +3550,7 @@ function openEditDeliveryModal(id) {
   document.getElementById('ed-date').value = d.scheduled_date || '';
   document.getElementById('ed-time').value = d.delivery_time || '';
   document.getElementById('ed-note').value = d.notes || '';
+  document.getElementById('ed-kakao').value = d.kakao_room || '';
   const cSel = document.getElementById('ed-company');
   cSel.innerHTML = '<option value="">선택하세요</option>' +
     companiesList.map(c => `<option value="${c.name}" data-address="${c.address||''}">${c.name}</option>`).join('');
@@ -3540,6 +3576,7 @@ async function submitEditDelivery() {
   const delivery_time = document.getElementById('ed-time').value;
   const delivery_type = document.getElementById('ed-type').value;
   const notes = document.getElementById('ed-note').value.trim();
+  const kakao_room = document.getElementById('ed-kakao').value;
   const missing = [];
   if (!company)        missing.push('고객사');
   if (!destination)    missing.push('목적지');
@@ -3558,7 +3595,7 @@ async function submitEditDelivery() {
       company, destination, item_name, quantity, scheduled_date, delivery_time, delivery_type,
       // 빈칸을 null 로 바꿔 보내면 서버가 '이 항목은 건드리지 말라'로 읽어
       // 특이사항을 지워도 옛 내용이 그대로 남았다. 빈칸은 빈칸대로 보낸다.
-      notes,
+      notes, kakao_room,
     });
     closeModal('editDeliveryModal');
     showToast('✅ 배송 정보가 수정되었습니다.');
@@ -3579,6 +3616,10 @@ function openPhotoModal(id) {
   renderPhotoPreview();
   document.getElementById('completeMemo').value = '';
   document.getElementById('photoInput').value = '';
+  // 제출할 카톡방이 정해져 있으면 크게 띄워, 기사가 못 보고 지나치지 않게 한다.
+  const room = (deliveriesCache[id] || {}).kakao_room || '';
+  document.getElementById('photoRoomBanner').style.display = room ? 'block' : 'none';
+  document.getElementById('photoRoomName').textContent = room ? room + ' 방' : '';
   document.getElementById('photoModal').classList.remove('hidden');
 }
 
